@@ -1,9 +1,13 @@
 name: Use Action
 
 on:
-  pull_request_target:
+  pull_request:
     branches:
       - 'main'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
 
 permissions: {}
 
@@ -11,6 +15,8 @@ jobs:
   use-action:
     name: Use Action
     runs-on: ubuntu-latest
+    # Fork and Dependabot PRs get no OIDC token under pull_request, so they skip.
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
 
     permissions:
       id-token: write # Needed to federate with octo-sts
@@ -28,7 +34,6 @@ jobs:
 
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
-          ref: refs/pull/${{ github.event.pull_request.number }}/merge
           persist-credentials: false
 
       - id: octo-sts
