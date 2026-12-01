@@ -1,7 +1,7 @@
 issuer: https://token.actions.githubusercontent.com
 subject: repo:octo-sts/action:pull_request
 claim_pattern:
-  workflow_ref: octo-sts/action/\.github/workflows/use-action\.yaml@refs/(heads/main|pull/[0-9]+/merge)
+  workflow_ref: octo-sts/action/\.github/workflows/use-action\.yaml@refs/pull/[0-9]+/merge
 
 permissions:
   contents: read
