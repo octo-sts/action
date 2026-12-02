@@ -4,10 +4,13 @@ on:
   pull_request:
     branches:
       - 'main'
+  push:
+    branches:
+      - 'main'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions: {}
 
@@ -16,7 +19,7 @@ jobs:
     name: Use Action
     runs-on: ubuntu-latest
     # Fork and Dependabot PRs get no OIDC token under pull_request, so they skip.
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
 
     permissions:
       id-token: write # Needed to federate with octo-sts
